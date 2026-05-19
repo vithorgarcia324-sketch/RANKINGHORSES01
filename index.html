@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐴 COPA HORSES · RANKING DE GUERRA</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0a0c0f;
+      font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      margin: 0;
+      background-image: radial-gradient(circle at 20% 10%, #2a2e1f 5%, #0f1209 90%),
+                        linear-gradient(180deg, #1e1a0e 0%, #0b0a05 100%);
+      background-blend-mode: overlay;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" opacity="0.12"><path d="M0 400 L800 380 L800 600 L0 600 Z" fill="%233d2b1f"/><circle cx="90" cy="420" r="30" fill="%234f3a2c"/><circle cx="700" cy="440" r="40" fill="%233b2c1e"/></svg>') repeat;
+      background-size: 600px 400px;
+      pointer-events: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      background: rgba(20, 17, 12, 0.85);
+      backdrop-filter: blur(18px);
+      border: 2px solid #b49450;
+      border-radius: 3rem 3rem 2.5rem 2.5rem;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.7), inset 0 0 35px rgba(212, 175, 55, 0.4);
+      padding: 1.8rem 1.5rem 2rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Indicador de dados salvos */
+    .saved-indicator {
+      position: absolute;
+      top: 1rem;
+      right: 1.5rem;
+      background: #1a160b;
+      border: 1px solid #7a6a3c;
+      border-radius: 2rem;
+      padding: 0.3rem 0.8rem;
+      font-size: 0.65rem;
+      color: #8a7a4b;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      z-index: 5;
+    }
+
+    .saved-dot {
+      width: 8px;
+      height: 8px;
+      background: #4caf50;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #4caf50;
+      animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* TELA DE LOGIN */
+    .login-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 8, 3, 0.92);
+      backdrop-filter: blur(20px);
+      border-radius: 3rem 3rem 2.5rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      gap: 1.5rem;
+      padding: 2rem;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    .login-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .login-box {
+      background: #1a160b;
+      border: 2px solid #b49450;
+      border-radius: 2rem;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(180, 130, 20, 0.4);
+    }
+
+    .login-icon {
+      font-size: 4rem;
+      filter: drop-shadow(0 0 15px gold);
+      margin-bottom: 0.5rem;
+    }
+
+    .login-title {
+      color: #ecd79b;
+      font-weight: 900;
+      font-size: 1.3rem;
+      letter-spacing: 2px;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+    }
+
+    .login-input {
+      background: #0f0d05;
+      border: 2px solid #7a6a3c;
+      color: #f7e28c;
+      padding: 0.8rem 1.5rem;
+      border-radius: 3rem;
+      font-size: 1.2rem;
+      text-align: center;
+      letter-spacing: 4px;
+      width: 220px;
+      outline: none;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .login-input:focus {
+      border-color: #e6b422;
+      box-shadow: 0 0 20px rgba(230, 180, 34, 0.5);
+    }
+
+    .login-input::placeholder {
+      color: #5a4d2b;
+      letter-spacing: 2px;
+      font-size: 0.9rem;
+    }
+
+    .login-btn {
+      background: linear-gradient(180deg, #b49450 0%, #7a5f2c 100%);
+      border: none;
+      color: #1a1407;
+      font-weight: 900;
+      padding: 0.8rem 2rem;
+      border-radius: 3rem;
+      font-size: 1rem;
+      cursor: pointer;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      box-shadow: 0 6px 20px black;
+      transition: 0.3s;
+      margin-top: 0.8rem;
+    }
+
+    .login-btn:hover {
+      background: linear-gradient(180deg, #d4a840 0%, #9a7a2c 100%);
+      box-shadow: 0 0 25px #e6b422;
+      transform: scale(1.05);
+    }
+
+    .login-error {
+      color: #e0986b;
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+      min-height: 1.2rem;
+      font-weight: bold;
+    }
+
+    .logout-btn {
+      background: #2f1f0e;
+      border: 1px solid #a16038;
+      color: #f5c7a1;
+      padding: 0.3rem 1rem;
+      border-radius: 2rem;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .logout-btn:hover {
+      background: #5e2f14;
+      border-color: #d9792c;
+      box-shadow: 0 0 12px #c04e1c;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .horse-icon {
+      font-size: 2.5rem;
+      filter: drop-shadow(0 0 10px #b8860b);
+      animation: gallop 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes gallop {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-5px); }
+    }
+
+    .war-title {
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #f9e076 20%, #b47c2e 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .ranking-panel {
+      background: rgba(10, 9, 7, 0.7);
+      backdrop-filter: blur(12px);
+      border-radius: 2.5rem;
+      padding: 1.2rem 0.8rem;
+      border: 1px solid #7a6a3c;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.7), 0 15px 25px black;
+      margin-bottom: 1.5rem;
+    }
+
+    .team-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.9rem;
+      background: rgba(28, 24, 16, 0.7);
+      border-radius: 3rem;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid #5c4a2b;
+      transition: all 0.25s ease;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.6);
+    }
+
+    .team-row.first-place {
+      border: 2px solid #f9d56e;
+      box-shadow: 0 0 28px #fbbf24, 0 6px 18px black;
+      background: rgba(40, 33, 16, 0.9);
+      animation: glow 1.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      0% { box-shadow: 0 0 20px #fbbf24, 0 6px 18px black; }
+      100% { box-shadow: 0 0 40px #fbbf24, 0 6px 22px black; }
+    }
+
+    .crown-icon {
+      font-size: 1.8rem;
+      filter: drop-shadow(0 0 12px gold);
+      animation: bounce 0.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes bounce {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-6px); }
+    }
+
+    .team-emoji {
+      font-size: 2.2rem;
+      filter: drop-shadow(0 4px 6px black);
+      min-width: 2.8rem;
+      text-align: center;
+    }
+
+    .team-info {
+      flex: 2;
+      display: flex;
+      flex-direction: column;
+      min-width: 70px;
+    }
+
+    .team-name {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #ebd494;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 5px black;
+    }
+
+    .points-badge {
+      font-size: 0.75rem;
+      background: #1e1a0b;
+      padding: 0.15rem 0.5rem;
+      border-radius: 20px;
+      color: #c9a758;
+      display: inline-block;
+      width: fit-content;
+      font-weight: bold;
+      border: 1px solid #a68b3c;
+    }
+
+    .bar-container {
+      flex: 3;
+      height: 20px;
+      background: #1f1a0c;
+      border-radius: 2rem;
+      overflow: hidden;
+      border: 1px solid #4e401f;
+      margin: 0 0.4rem;
+      box-shadow: inset 0 2px 7px black;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #c49a2c, #f3da7a, #b57c1c);
+      box-shadow: 0 0 18px #fbbf24;
+      border-radius: 2rem;
+      transition: width 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+
+    .team-score {
+      font-weight: 900;
+      font-size: 1.4rem;
+      color: #f7e28c;
+      min-width: 3rem;
+      text-align: right;
+      text-shadow: 0 0 10px black;
+    }
+
+    .arthur-commander {
+      background: #17140b;
+      border-radius: 2.5rem;
+      padding: 1rem 1rem 0.8rem;
+      border: 1px solid #af8c4b;
+      box-shadow: 0 0 25px rgba(180, 130, 20, 0.5);
+    }
+
+    .arthur-title {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: #e6c468;
+      font-weight: bold;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px dashed #5e4a28;
+      padding-bottom: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .locked-message {
+      text-align: center;
+      color: #8a7a4b;
+      padding: 1.5rem;
+      font-style: italic;
+      border: 1px dashed #5e4a28;
+      border-radius: 2rem;
+      font-size: 0.9rem;
+    }
+
+    .btn-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: center;
+    }
+
+    .team-buttons-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      align-items: center;
+      background: #1f1a0b40;
+      border-radius: 2rem;
+      padding: 0.3rem 0.6rem;
+      border: 1px solid #4a3d1e;
+    }
+
+    .team-label {
+      color: #deb887;
+      font-weight: bold;
+      font-size: 0.8rem;
+      min-width: 1.5rem;
+      text-align: center;
+    }
+
+    .action-btn {
+      font-weight: bold;
+      padding: 0.4rem 0.7rem;
+      border-radius: 2rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      box-shadow: 0 4px 8px black;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      border: 1px solid;
+    }
+
+    .gain-btn {
+      background: linear-gradient(180deg, #3b311a 0%, #1f1807 100%);
+      border-color: #b3924a;
+      color: #f7e5b3;
+    }
+
+    .gain-btn:hover {
+      background: #5e4a1f;
+      border-color: #e6b422;
+      color: white;
+      box-shadow: 0 0 16px #dba832;
+      transform: scale(1.05);
+    }
+
+    .lose-btn {
+      background: linear-gradient(180deg, #3d1f0e 0%, #1f0f05 100%);
+      border-color: #a16038;
+      color: #f5c7a1;
+    }
+
+    .lose-btn:hover {
+      background: #643f1e;
+      border-color: #d9792c;
+      box-shadow: 0 0 15px #c04e1c;
+      transform: scale(1.05);
+    }
+
+    .reset-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.8rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .small-reset {
+      background: none;
+      border: 1px solid #7a632b;
+      color: #cbb26a;
+      padding: 0.3rem 1.2rem;
+      border-radius: 2rem;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+
+    .small-reset:hover {
+      background: #3d3219;
+      color: #f5d67b;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      justify-content: center;
+      margin-bottom: 0.8rem;
+      font-size: 0.7rem;
+      color: #b8a066;
+      background: #0f0d06;
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+    }
+
+    .legend .gain { color: #f7e28c; }
+    .legend .lose { color: #e0986b; }
+
+    @media (max-width: 550px) {
+      .container { padding: 1.2rem 0.6rem; }
+      .team-emoji { font-size: 1.6rem; min-width: 2rem; }
+      .action-btn { padding: 0.35rem 0.5rem; font-size: 0.7rem; }
+      .war-title { font-size: 1.6rem; }
+      .horse-icon { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Indicador de salvamento -->
+  <div class="saved-indicator" id="savedIndicator">
+    <span class="saved-dot"></span> DADOS SALVOS
+  </div>
+
+  <!-- ==================== TELA DE LOGIN ==================== -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+      <div class="login-icon">🛡️</div>
+      <div class="login-title">🔐 ACESSO RESTRITO</div>
+      <p style="color:#b8a066; font-size:0.8rem; margin-bottom:1rem;">Apenas o Arthur pode alterar pontuações</p>
+      <input 
+        type="password" 
+        class="login-input" 
+        id="passwordInput" 
+        placeholder="DIGITE A SENHA" 
+        maxlength="20"
+        autocomplete="off"
+      >
+      <br>
+      <button class="login-btn" id="loginBtn">⚔️ ENTRAR</button>
+      <div class="login-error" id="loginError"></div>
+    </div>
+  </div>
+
+  <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+  <!-- TÍTULO COM CAVALOS -->
+  <div class="header">
+    <span class="horse-icon">🐴</span>
+    <h1 class="war-title">COPA HORSES</h1>
+    <span class="horse-icon">🐴</span>
+  </div>
+
+  <!-- LEGENDA -->
+  <div class="legend">
+    <span class="gain">🟢 +1 Agendamento</span>
+    <span class="gain">🟢 +2 Visita Efetiva</span>
+    <span class="gain">🟢 +5 Venda</span>
+    <span class="lose">🔴 -1 Perder Lead</span>
+    <span class="lose">🔴 -1 Chegou após 10h</span>
+    <span class="lose">🔴 -5 Falta</span>
+  </div>
+
+  <!-- RANKING -->
+  <div class="ranking-panel" id="rankingContainer"></div>
+
+  <!-- PAINEL DO ARTHUR -->
+  <div class="arthur-commander">
+    <div class="arthur-title">
+      <span>👑 ARTHUR · COMANDO TÁTICO</span>
+      <span style="font-size:0.7rem; margin-left:auto;">🏰 Superintendência</span>
+      <button class="logout-btn" id="logoutBtn" style="display:none;">🚪 Sair</button>
+    </div>
+    <div id="panelContent">
+      <!-- Mensagem de bloqueio -->
+      <div class="locked-message" id="lockedMessage">
+        🔒 Painel bloqueado<br>
+        <small>Faça login para liberar os comandos</small>
+      </div>
+      <!-- Botões -->
+      <div class="btn-grid" id="actionButtons" style="display:none;"></div>
+    </div>
+    <div class="reset-area">
+      <span style="color:#8a7a4b; font-size:0.7rem;">⚔️ 🌀Vórtex 👑Nova Era 🐦FÚRIA ⚔️Front 🍀Colheita 🐲Leviatã</span>
+      <button class="small-reset" id="resetDayBtn" style="display:none;">🔁 Novo Dia (Zerar)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ==================== CONFIGURAÇÕES ====================
+    const SENHA_CORRETA = "HORSES01";  // Senha do Arthur
+    const STORAGE_KEY = "COPA_HORSES_DATA";  // Chave do localStorage
+    
+    // ==================== TIMES ====================
+    const TEAMS = [
+      { id: 'vortice', name: 'VORTEX', emoji: '🌀' },
+      { id: 'novaera', name: 'NOVA ERA', emoji: '👑' },
+      { id: 'garra', name: 'FÚRIA', emoji: '🔥' },
+      { id: 'front', name: 'FRONT', emoji: '⚔️' },
+      { id: 'colheita', name: 'COLHEITA', emoji: '🍀' },
+      { id: 'leviata', name: 'LEVIATÃ', emoji: '🐲' }
+    ];
+
+    // ==================== ESTADO ====================
+    let isAuthenticated = false;
+    
+    // Estrutura de dados salva
+    let appData = {
+      scores: {
+        vortice: 0,
+        novaera: 0,
+        garra: 0,
+        front: 0,
+        colheita: 0,
+        leviata: 0
+      },
+      lastUpdate: new Date().toISOString(),
+      dayStarted: new Date().toISOString().split('T')[0]
+    };
+
+    // ==================== LOCAL STORAGE (SALVAMENTO PERMANENTE) ====================
+    function saveData() {
+      try {
+        appData.lastUpdate = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        showSavedIndicator();
+      } catch (e) {
+        console.error('❌ Erro ao salvar dados:', e);
+      }
+    }
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.scores && typeof parsed.scores === 'object') {
+            appData = parsed;
+            TEAMS.forEach(team => {
+              if (appData.scores[team.id] === undefined) {
+                appData.scores[team.id] = 0;
+              }
+            });
+            return true;
+          }
+        }
+        return false;
+      } catch (e) {
+        console.error('❌ Erro ao carregar dados:', e);
+        return false;
+      }
+    }
+
+    function showSavedIndicator() {
+      const indicator = document.getElementById('savedIndicator');
+      if (indicator) {
+        indicator.style.opacity = '1';
+        indicator.style.transform = 'scale(1.05)';
+        setTimeout(() => {
+          indicator.style.opacity = '0.8';
+          indicator.style.transform = 'scale(1)';
+        }, 300);
+      }
+    }
+
+    // ==================== FUNÇÕES DE PONTUAÇÃO (CORRIGIDAS) ====================
+    function addPoints(teamId, amount) {
+      if (!isAuthenticated) return;
+      if (appData.scores.hasOwnProperty(teamId)) {
+        appData.scores[teamId] += amount;
+        saveData();
+        renderRanking();
+      }
+    }
+
+    function removePoints(teamId, amount) {
+      if (!isAuthenticated) return;
+      if (appData.scores.hasOwnProperty(teamId)) {
+        appData.scores[teamId] -= amount;
+        saveData();
+        renderRanking();
+      }
+    }
+
+    // GANHOS
+    function agendamento(teamId) { addPoints(teamId, 1); }      // +1
+    function vistaEfetiva(teamId) { addPoints(teamId, 2); }     // +2 (CORRIGIDO!)
+    function venda(teamId) { addPoints(teamId, 5); }            // +5
+
+    // PERDAS
+    function perderLead(teamId) { removePoints(teamId, 1); }    // -1
+    function chegouApos10(teamId) { removePoints(teamId, 1); }  // -1 (CORRIGIDO!)
+    function falta(teamId) { removePoints(teamId, 5); }         // -5
+
+    function resetAllScores() {
+      if (!isAuthenticated) return;
+      for (let team of TEAMS) {
+        appData.scores[team.id] = 0;
+      }
+      appData.dayStarted = new Date().toISOString().split('T')[0];
+      saveData();
+      renderRanking();
+    }
+
+    // ==================== ORDENAÇÃO ====================
+    function getSortedTeams() {
+      const teamsWithScore = TEAMS.map(team => ({
+        ...team,
+        score: appData.scores[team.id] || 0
+      }));
+      teamsWithScore.sort((a, b) => b.score - a.score);
+      return teamsWithScore;
+    }
+
+    // ==================== RENDERIZAÇÃO DO RANKING ====================
+    function renderRanking() {
+      const container = document.getElementById('rankingContainer');
+      if (!container) return;
+      
+      const sorted = getSortedTeams();
+      const maxScore = Math.max(...sorted.map(t => t.score), 1);
+      
+      let html = '';
+      sorted.forEach((team, index) => {
+        const isFirst = index === 0;
+        const crownMark = isFirst ? '<span class="crown-icon">👑</span>' : '';
+        const barWidth = Math.max((team.score / maxScore) * 100, 4);
+        
+        html += `
+          <div class="team-row ${isFirst ? 'first-place' : ''}">
+            ${crownMark}
+            <div class="team-emoji">${team.emoji}</div>
+            <div class="team-info">
+              <span class="team-name">${team.name}</span>
+              <span class="points-badge">⚡ ${team.score} pts</span>
+            </div>
+            <div class="bar-container">
+              <div class="bar-fill" style="width: ${barWidth}%;"></div>
+            </div>
+            <div class="team-score">${team.score}</div>
+          </div>
+        `;
+      });
+      
+      container.innerHTML = html;
+    }
+
+    // ==================== CRIAÇÃO DOS BOTÕES ====================
+    function buildActionButtons() {
+      const btnContainer = document.getElementById('actionButtons');
+      if (!btnContainer) return;
+      
+      let buttonsHtml = '';
+      
+      TEAMS.forEach(team => {
+        buttonsHtml += `
+          <div class="team-buttons-group">
+            <span class="team-label">${team.emoji}</span>
+            <button class="action-btn gain-btn" data-team="${team.id}" data-action="agendamento" title="Agendamento +1">📋 +1</button>
+            <button class="action-btn gain-btn" data-team="${team.id}" data-action="vista" title="Vista Efetiva +2">👁️ +2</button>
+            <button class="action-btn gain-btn" data-team="${team.id}" data-action="venda" title="Venda +5">💰 +5</button>
+            <button class="action-btn lose-btn" data-team="${team.id}" data-action="perderLead" title="Perder lead na base -1">📩 -1</button>
+            <button class="action-btn lose-btn" data-team="${team.id}" data-action="chegouApos10" title="Chegou após 10h -1">🕒 -1</button>
+            <button class="action-btn lose-btn" data-team="${team.id}" data-action="falta" title="Falta -5">❌ -5</button>
+          </div>
+        `;
+      });
+      
+      btnContainer.innerHTML = buttonsHtml;
+      
+      // Evento delegado
+      btnContainer.addEventListener('click', function(e) {
+        if (!isAuthenticated) {
+          alert('🔒 Acesso negado! Faça login para alterar pontuações.');
+          return;
+        }
+        
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        
+        const teamId = btn.getAttribute('data-team');
+        const action = btn.getAttribute('data-action');
+        
+        if (!teamId || !action) return;
+        
+        switch (action) {
+          case 'agendamento': agendamento(teamId); break;
+          case 'vista': vistaEfetiva(teamId); break;
+          case 'venda': venda(teamId); break;
+          case 'perderLead': perderLead(teamId); break;
+          case 'chegouApos10': chegouApos10(teamId); break;
+          case 'falta': falta(teamId); break;
+        }
+        
+        btn.style.transform = 'scale(0.88)';
+        setTimeout(() => { if(btn) btn.style.transform = ''; }, 120);
+      });
+    }
+
+    // ==================== SISTEMA DE LOGIN ====================
+    function updateUIForAuth() {
+      const loginOverlay = document.getElementById('loginOverlay');
+      const actionButtons = document.getElementById('actionButtons');
+      const lockedMessage = document.getElementById('lockedMessage');
+      const resetBtn = document.getElementById('resetDayBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      if (isAuthenticated) {
+        loginOverlay.classList.add('hidden');
+        actionButtons.style.display = 'flex';
+        lockedMessage.style.display = 'none';
+        resetBtn.style.display = 'inline-block';
+        logoutBtn.style.display = 'inline-block';
+      } else {
+        loginOverlay.classList.remove('hidden');
+        actionButtons.style.display = 'none';
+        lockedMessage.style.display = 'block';
+        resetBtn.style.display = 'none';
+        logoutBtn.style.display = 'none';
+        document.getElementById('passwordInput').value = '';
+        document.getElementById('loginError').textContent = '';
+      }
+    }
+
+    function attemptLogin() {
+      const input = document.getElementById('passwordInput');
+      const errorEl = document.getElementById('loginError');
+      const enteredPassword = input.value.trim();
+
+      if (enteredPassword === SENHA_CORRETA) {
+        isAuthenticated = true;
+        errorEl.textContent = '';
+        updateUIForAuth();
+        setTimeout(() => {
+          const firstBtn = document.querySelector('#actionButtons button');
+          if (firstBtn) firstBtn.focus();
+        }, 300);
+      } else {
+        isAuthenticated = false;
+        errorEl.textContent = '❌ Senha incorreta! Tente novamente.';
+        input.value = '';
+        input.focus();
+        input.style.borderColor = '#c04e1c';
+        input.style.boxShadow = '0 0 20px rgba(192, 78, 28, 0.7)';
+        setTimeout(() => {
+          input.style.borderColor = '#7a6a3c';
+          input.style.boxShadow = 'none';
+        }, 500);
+      }
+    }
+
+    function logout() {
+      if (confirm('🚪 Deseja realmente SAIR do painel de comando?\n\nOs botões serão bloqueados novamente.\n\n✅ As pontuações continuam SALVAS!')) {
+        isAuthenticated = false;
+        updateUIForAuth();
+      }
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    document.getElementById('loginBtn').addEventListener('click', attemptLogin);
+    
+    document.getElementById('passwordInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        attemptLogin();
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+
+    document.getElementById('resetDayBtn')?.addEventListener('click', function() {
+      if (!isAuthenticated) {
+        alert('🔒 Faça login primeiro!');
+        return;
+      }
+      if (confirm('⚠️ Zerar TODAS as pontuações para um NOVO DIA?\n\nEsta ação não pode ser desfeita!\n\nOs dados serão salvos automaticamente.')) {
+        resetAllScores();
+        alert('✅ Pontuações zeradas! Novo dia iniciado.');
+      }
+    });
+
+    // ==================== SINCRONIZAÇÃO ENTRE ABAS ====================
+    window.addEventListener('storage', function(e) {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const newData = JSON.parse(e.newValue);
+          if (newData.scores) {
+            appData.scores = newData.scores;
+            appData.lastUpdate = newData.lastUpdate;
+            renderRanking();
+          }
+        } catch (err) {
+          console.error('Erro ao sincronizar:', err);
+        }
+      }
+    });
+
+    // ==================== INICIALIZAÇÃO ====================
+    function init() {
+      const hasSavedData = loadData();
+      
+      if (!hasSavedData) {
+        saveData();
+      }
+      
+      buildActionButtons();
+      renderRanking();
+      updateUIForAuth();
+    }
+
+    init();
+
+  })();
+</script>
+</body>
+</html>
